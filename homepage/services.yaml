@@ -1,0 +1,200 @@
+- Media:
+    - Jellyfin:
+        icon: jellyfin.png
+        href: http://10.0.0.67:8096
+        description: Movies & TV
+        siteMonitor: http://10.0.0.67:8096
+    - Audiobookshelf:
+        icon: audiobookshelf.png
+        href: http://10.0.0.50:13378
+        description: Audiobooks & podcasts
+        siteMonitor: http://10.0.0.50:13378
+        widget:
+          type: customapi
+          url: http://127.0.0.1:8099/docker.json
+          refreshInterval: 60000
+          mappings:
+            - field: by_name.audiobookshelf.line
+              label: container
+    - TubeHaus:
+        icon: /icons/tubehaus.svg
+        href: http://10.0.0.60:8080
+        description: Video library (login required)
+        siteMonitor: http://10.0.0.60:8080
+    - OpenTubeX:
+        icon: /icons/opentubex.svg
+        href: https://homelab.example.ts.net:8093
+        description: YouTube client (privacy, beta)
+        siteMonitor: http://10.0.0.72:8080/api/v1/stats
+
+- Infrastructure:
+    - Laya:
+        icon: /icons/laya.png
+        href: http://10.0.0.71:8788/docs
+        description: System-1 decisions (local, Jev-compatible)
+        siteMonitor: http://10.0.0.71:8788/health
+    - Executor:
+        icon: /icons/executor.png
+        href: http://10.0.0.50:4788
+        description: Integrations catalog (MCP/OpenAPI)
+        siteMonitor: http://10.0.0.50:4788/api/health
+        widget:
+          type: customapi
+          url: http://127.0.0.1:8099/docker.json
+          refreshInterval: 60000
+          mappings:
+            - field: by_name.executor.line
+              label: container
+
+    - SearXNG:
+        icon: /icons/searxng.svg
+        href: http://10.0.0.50:8888
+        description: Private metasearch (no tracking)
+        siteMonitor: http://10.0.0.50:8888
+        widget:
+          type: customapi
+          url: http://127.0.0.1:8099/docker.json
+          refreshInterval: 60000
+          mappings:
+            - field: by_name.searxng.line
+              label: container
+    - Forgejo:
+        icon: /icons/forgejo.svg
+        href: http://10.0.0.50:3300
+        description: Git - this whole setup, versioned
+        siteMonitor: http://10.0.0.50:3300
+    - Proxmox:
+        icon: proxmox.png
+        href: https://10.0.0.50:8006
+        description: pve hypervisor
+        siteMonitor: https://10.0.0.50:8006
+    - Immich:
+        icon: immich.png
+        href: https://homelab.example.ts.net:10000
+        description: Photos - works anywhere (Tailscale)
+        # monitor the LAN endpoint: pve does not resolve its own MagicDNS name (tailscale --accept-dns=false),
+        # so the ts.net URL showed a false 500 while the service was fine
+        siteMonitor: http://10.0.0.67:2283/api/server/ping
+    - Pi-hole:
+        icon: pi-hole.png
+        href: http://10.0.0.51/admin
+        description: DNS & ad blocking
+        siteMonitor: http://10.0.0.51/admin/login
+    - mailcow:
+        icon: mailcow.png
+        href: https://10.0.0.70
+        description: Mail server
+        siteMonitor: https://10.0.0.70
+    - TrueNAS:
+        icon: truenas.png
+        href: http://10.0.1.23/ui
+        description: NAS / storage
+        siteMonitor: http://10.0.1.23/ui
+    - Vaultwarden:
+        icon: vaultwarden.png
+        href: https://homelab.example.ts.net:8443
+        description: Passwords (tailnet)
+        siteMonitor: http://127.0.0.1:8222
+        widget:
+          type: customapi
+          url: http://127.0.0.1:8099/docker.json
+          refreshInterval: 60000
+          mappings:
+            - field: by_name.vaultwarden.line
+              label: container
+
+- Files:
+    - Nextcloud:
+        icon: nextcloud.png
+        href: http://10.0.0.50:8081
+        description: Files, calendar, contacts
+        siteMonitor: http://10.0.0.50:8081/status.php
+        widget:
+          type: customapi
+          url: http://127.0.0.1:8099/docker.json
+          refreshInterval: 60000
+          mappings:
+            - field: by_name.nextcloud.line
+              label: container
+
+- Media stack:
+    - Seerr:
+        icon: seerr.png
+        href: http://10.0.0.50:5055
+        description: Requests (Jellyfin)
+        siteMonitor: http://10.0.0.50:5055
+        widget:
+          type: customapi
+          url: http://127.0.0.1:8099/docker.json
+          refreshInterval: 60000
+          mappings:
+            - field: by_name.seerr.line
+              label: container
+    - Radarr:
+        icon: radarr.png
+        href: http://10.0.0.50:7878
+        description: Movies
+        siteMonitor: http://10.0.0.50:7878/ping   # / answers 401 without a session; /ping is open and 200
+        widget:
+          type: customapi
+          url: http://127.0.0.1:8099/docker.json
+          refreshInterval: 60000
+          mappings:
+            - field: by_name.radarr.line
+              label: container
+    - Sonarr:
+        icon: sonarr.png
+        href: http://10.0.0.50:8989
+        description: TV
+        siteMonitor: http://10.0.0.50:8989/ping   # / answers 401 without a session; /ping is open and 200
+        widget:
+          type: customapi
+          url: http://127.0.0.1:8099/docker.json
+          refreshInterval: 60000
+          mappings:
+            - field: by_name.sonarr.line
+              label: container
+    - Prowlarr:
+        icon: prowlarr.png
+        href: http://10.0.0.50:9696
+        description: Indexers
+        siteMonitor: http://10.0.0.50:9696/ping   # / answers 401 without a session; /ping is open and 200
+        widget:
+          type: customapi
+          url: http://127.0.0.1:8099/docker.json
+          refreshInterval: 60000
+          mappings:
+            - field: by_name.prowlarr.line
+              label: container
+    - Bazarr:
+        icon: bazarr.png
+        href: http://10.0.0.50:6767
+        description: Subtitles
+        siteMonitor: http://10.0.0.50:6767
+        widget:
+          type: customapi
+          url: http://127.0.0.1:8099/docker.json
+          refreshInterval: 60000
+          mappings:
+            - field: by_name.bazarr.line
+              label: container
+    - qBittorrent:
+        icon: qbittorrent.png
+        href: http://10.0.0.50:8080
+        description: Downloader
+        siteMonitor: http://10.0.0.50:8080
+        widget:
+          type: customapi
+          url: http://127.0.0.1:8099/docker.json
+          refreshInterval: 60000
+          mappings:
+            - field: by_name.qbittorrent.line
+              label: container
+
+- Jobs:
+    - freehire:
+        icon: /icons/freehire.svg
+        href: http://10.0.0.69:8091
+        description: Job search - every IT posting, self-hosted
+        siteMonitor: http://10.0.0.69:8090/health
+

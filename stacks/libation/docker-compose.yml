@@ -1,0 +1,14 @@
+services:
+  libation:
+    image: rmcrackan/libation:latest
+    container_name: libation
+    user: "65534:65534"
+    environment:
+      - TZ=America/New_York
+      - SLEEP_TIME=6h
+    volumes:
+      - ./config:/config
+      - /mnt/nas-media/audiobooks:/data
+      - /mnt/nas-media/.libation-tmp:/tmp
+    command: ["sleep", "infinity"]
+    restart: unless-stopped

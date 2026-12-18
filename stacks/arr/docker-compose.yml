@@ -1,0 +1,211 @@
+name: arr
+
+x-env: &env
+  PUID: "0"
+  PGID: "0"
+  UMASK: "002"
+  TZ: America/New_York
+
+x-ls: &ls
+  restart: unless-stopped
+  networks: [arr]
+
+services:
+  vpn:
+    image: tailscale/tailscale:latest
+    dns:
+      - 10.0.0.67
+      - 1.1.1.1
+    container_name: vpn
+    hostname: arr-vpn
+    restart: unless-stopped
+    networks: [arr]
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+      TS_AUTH_ONCE: "true"
+      # 2026-12-04: the Mullvad exit node 10.0.2.11 vanished from the tailnet; while it was
+      # configured but unreachable, tailscaled kept a stale route-all that blackholed DNS/HTTPS and
+      # every new connection (torrents only survived on cached flows, direct on the home IP).
+      # Exit-node flags removed until a real exit node exists again; re-add with --exit-node=<ip>.
+      TS_EXTRA_ARGS: "--accept-dns=false --hostname=arr-vpn --netfilter-mode=nodivert"
+    volumes:
+      - /srv/stacks/arr/vpn-ts:/var/lib/tailscale
+
+  webui:
+    image: alpine/socat:latest
+    dns:
+      - 1.1.1.1
+      - 9.9.9.9
+    container_name: webui
+    restart: unless-stopped
+    networks: [arr]
+    depends_on:
+      - vpn
+    command: tcp-listen:8080,fork,reuseaddr tcp:vpn:8080
+    ports:
+      - "8080:8080"
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    restart: unless-stopped
+    environment:
+      <<: *env
+      WEBUI_PORT: "8080"
+      TORRENTING_PORT: "6881"
+    network_mode: "service:vpn"
+    depends_on:
+      - vpn
+    volumes:
+      - /srv/stacks/arr/qbittorrent:/config
+      - /mnt/nas-media:/media
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    restart: unless-stopped
+    network_mode: "service:vpn"
+    depends_on:
+      - vpn
+    environment: *env
+    volumes:
+      - /srv/stacks/arr/prowlarr:/config
+
+  prowlarr-ui:
+    image: alpine/socat:latest
+    container_name: prowlarr-ui
+    restart: unless-stopped
+    networks: [arr]
+    depends_on:
+      - vpn
+    command: tcp-listen:9696,fork,reuseaddr tcp:vpn:9696
+    ports:
+      - "9696:9696"
+
+  sonarr:
+    <<: *ls
+    image: lscr.io/linuxserver/sonarr:latest
+    dns:
+      - 1.1.1.1
+      - 9.9.9.9
+    container_name: sonarr
+    environment: *env
+    ports: ["8989:8989"]
+    volumes:
+      - /srv/stacks/arr/sonarr:/config
+      - /mnt/nas-media:/media
+
+  radarr:
+    <<: *ls
+    image: lscr.io/linuxserver/radarr:latest
+    dns:
+      - 1.1.1.1
+      - 9.9.9.9
+    container_name: radarr
+    environment: *env
+    ports: ["7878:7878"]
+    volumes:
+      - /srv/stacks/arr/radarr:/config
+      - /mnt/nas-media:/media
+
+  lidarr:
+    <<: *ls
+    image: ghcr.io/hotio/lidarr:latest
+    dns: [1.1.1.1, 9.9.9.9]
+    container_name: lidarr
+    environment: *env
+    ports: ["8686:8686"]
+    volumes:
+      - /srv/stacks/arr/lidarr:/config
+      - /mnt/nas-media:/media
+
+  readarr:
+    <<: *ls
+    image: ricetim/readarr-rresurrected:latest
+    dns: [1.1.1.1, 9.9.9.9]
+    container_name: readarr
+    user: "0:0"
+    environment: *env
+    ports: ["8787:8787"]
+    volumes:
+      - /srv/stacks/arr/readarr:/config
+      - /mnt/nas-media:/media
+
+  bazarr:
+    <<: *ls
+    image: lscr.io/linuxserver/bazarr:latest
+    dns:
+      - 1.1.1.1
+      - 9.9.9.9
+    container_name: bazarr
+    environment: *env
+    ports: ["6767:6767"]
+    volumes:
+      - /srv/stacks/arr/bazarr:/config
+      - /mnt/nas-media:/media
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    restart: unless-stopped
+    networks: [arr]
+    dns:
+      - 1.1.1.1
+      - 9.9.9.9
+    environment:
+      LOG_LEVEL: info
+      LOG_HTML: "false"
+      CAPTCHA_SOLVER: none
+      TZ: America/New_York
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    dns:
+      - 1.1.1.1
+      - 9.9.9.9
+    container_name: seerr
+    init: true
+    restart: unless-stopped
+    networks: [arr]
+    environment:
+      TZ: America/New_York
+      LOG_LEVEL: info
+      PORT: "5055"
+    ports:
+      - "5055:5055"
+    volumes:
+      - /srv/stacks/arr/seerr:/app/config
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      start_period: 30s
+      timeout: 5s
+      interval: 20s
+      retries: 3
+
+  vpn-lan-route:
+    image: alpine:latest
+    container_name: vpn-lan-route
+    restart: unless-stopped
+    network_mode: "service:vpn"
+    depends_on:
+      - vpn
+    cap_add: [NET_ADMIN]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          ip route replace 10.0.1.0/22 via 172.19.0.1 dev eth0 table 52 2>/dev/null
+          sleep 30
+        done
+
+networks:
+  arr:
+    name: arr

@@ -1,0 +1,11 @@
+.env
+.env.*
+*.env
+*.bak
+*.bak-*
+*.token
+*.key
+secrets/
+__pycache__/
+*.pyc
+posters.json

@@ -1,0 +1,7 @@
+[Unit]
+Description=Mailcow watchdog (probe + recover LXC 320 mail stack)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/root/bin/mailcow_watchdog.sh

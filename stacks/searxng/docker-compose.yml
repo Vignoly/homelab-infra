@@ -1,0 +1,18 @@
+services:
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: searxng
+    restart: unless-stopped
+    networks: [search]
+    ports:
+      - "8888:8080"
+    volumes:
+      - /srv/stacks/searxng/config:/etc/searxng:rw
+    environment:
+      SEARXNG_BASE_URL: http://10.0.0.50:8888/
+      SEARXNG_SECRET: ${SEARXNG_SECRET}
+      TZ: America/New_York
+
+networks:
+  search:
+    name: search

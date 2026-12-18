@@ -1,0 +1,13 @@
+services:
+  glances:
+    image: nicolargo/glances:latest-full
+    container_name: glances
+    network_mode: host
+    pid: host
+    restart: unless-stopped
+    environment:
+      - GLANCES_OPT=-w --bind 127.0.0.1 -p 61208 --disable-webui
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /etc/os-release:/etc/os-release:ro
+      - /:/hostroot:ro

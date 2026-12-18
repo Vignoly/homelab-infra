@@ -1,0 +1,56 @@
+- datetime:
+    text_size: xl
+    format:
+      weekday: long
+      month: long
+      day: numeric
+      hour: numeric
+      minute: 2-digit
+
+- openmeteo:
+    label: Hartford
+    latitude: 41.7637
+    longitude: -72.6851
+    timezone: America/New_York
+    units: imperial
+    cache: 10
+
+- customapi:
+    url: http://127.0.0.1:8098/torrents.json
+    icon: mdi-download
+    label: Torrents
+    refreshInterval: 15000
+    mappings:
+      - field: summary.downloading
+        label: downloading
+        format: number
+      - field: summary.speed_text
+        label: speed
+      - field: summary.left_text
+        label: left
+
+- customapi:
+    url: http://127.0.0.1:8097/system.json
+    icon: mdi-server-network
+    label: Powerhouse
+    refreshInterval: 30000
+    mappings:
+      - field: pve.guests_line
+        label: guests
+
+- customapi:
+    url: http://127.0.0.1:8100/digest.json
+    icon: mdi-format-list-checks
+    label: Briefing
+    refreshInterval: 300000
+    mappings:
+      - field: updated
+        label: updated
+
+- search:
+    # SearXNG first (private, self-hosted), DuckDuckGo only as the safety net.
+    # The front door at :8094 decides per request and flips back automatically,
+    # so a SearXNG restart never leaves the search box broken.
+    provider: custom
+    url: http://10.0.0.50:8094/s?q=
+    target: _blank

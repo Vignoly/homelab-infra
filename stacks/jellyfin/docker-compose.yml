@@ -1,0 +1,13 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    network_mode: host
+    user: 0:0
+    environment:
+      - JELLYFIN_PublishedServerUrl=http://10.0.0.50
+    volumes:
+      - /srv/stacks/jellyfin/config:/config
+      - /srv/stacks/jellyfin/cache:/cache
+      - /mnt/nas-media:/media:ro
+    restart: unless-stopped

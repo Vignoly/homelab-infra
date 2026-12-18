@@ -1,0 +1,18 @@
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    # Host networking so the site monitors can reach host-local listeners
+    # (Vaultwarden on 127.0.0.1:8222) the same way they reach the LAN.
+    network_mode: host
+    volumes:
+      - /srv/stacks/homepage/config:/app/config
+      - /srv/stacks/homepage/icons:/app/public/icons
+    environment:
+      - TZ=America/New_York
+      # Node >=17 resolves AAAA first ("verbatim"); open-meteo's IPv6 path resets
+      # from this host, which surfaced as a permanent "API Error" on the weather
+      # widget. Forcing IPv4-first fixes it for every outbound call (icons, monitors).
+      - NODE_OPTIONS=--dns-result-order=ipv4first
+      - HOMEPAGE_ALLOWED_HOSTS=10.0.0.50:3000,10.0.2.10:3000,homelab.example.ts.net:3000,home.lan:3000,localhost:3000,127.0.0.1:3000,home.home.arpa:3000,pve.home.arpa:3000
+    restart: unless-stopped

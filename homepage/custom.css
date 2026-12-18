@@ -1,0 +1,1281 @@
+/* ============================================================
+   POWERHOUSE — EMBER (2026-12-17)
+   Graphite canvas + dot grid + forest-green glow,
+   KPI ribbon, then Briefing · Downloads · Services in 3 columns.
+   Desktop (>=1100px): one 1440x900 viewport, no scroll.
+   Below 1100px: stacked scroll layout (old behaviour).
+   ============================================================ */
+
+:root {
+  --bg: #0b0c0f;
+  --panel: #14161a;
+  --panel-2: #1a1d23;
+  --line: #232730;
+  --line-2: #2f3540;
+  --line-3: #1e222a;
+  --text: #e8eaf0;
+  --muted: #93a0b4;
+  --dim: #7f889a;
+  --faint: #6f7b90;
+  --acc: #2f8f66;
+  --acc-t: #63c295;
+  --acc-on: #06140d;
+  --acc-soft: rgba(47, 143, 102, 0.18);
+  --warn: #e3a341;
+  --ok: #34d399;
+  --bad: #e8706e;
+  --thumb: clamp(28px, 4.1vh, 42px);
+}
+
+/* ---------- canvas -------------------------------------------------- */
+
+html { background-color: var(--bg) !important; }
+
+body {
+  background-color: var(--bg) !important;
+  background-image:
+    radial-gradient(620px 420px at 0% 104%, var(--acc-soft), transparent 70%),
+    radial-gradient(520px 320px at 100% 0%, rgba(47, 143, 102, 0.09), transparent 70%),
+    radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1.2px) !important;
+  background-size: 100% 100%, 100% 100%, 22px 22px !important;
+  background-repeat: no-repeat, no-repeat, repeat !important;
+  background-attachment: fixed !important;
+  color: var(--text);
+  font-feature-settings: "tnum" 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#__next, #page_wrapper, #inner_wrapper, #inner_wrapper .container {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* legacy ambient layer is no longer injected; hide it if it exists */
+.ph-aurora { display: none !important; }
+.ph-rail { display: none !important; }
+
+/* the three customapi pills only exist to feed the server-side proxy */
+.information-widget-customapi { display: none !important; }
+
+/* ---------- top bar -------------------------------------------------- */
+
+#information-widgets {
+  display: flex !important;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ph-topline {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+}
+
+.ph-brand { display: none; }
+
+.ph-hello {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.ph-hello-date {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+#widgets-wrap {
+  flex: 1 1 auto;
+  display: flex !important;
+  align-items: center;
+  gap: 14px;
+  width: auto !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#information-widgets-right {
+  flex: 1 1 auto;
+  display: flex !important;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+/* clock */
+.information-widget-datetime { order: 1; flex: 0 0 auto; margin: 0 !important; }
+.information-widget-datetime > div:first-child { display: none !important; } /* native minute-resolution span */
+
+.ph-clock { display: flex; flex-direction: column; line-height: 1.05; }
+.ph-clock-time {
+  display: flex;
+  align-items: baseline;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+}
+.ph-clock-time .ph-secs { display: none; }
+.ph-clock-time .ph-ampm {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-left: 5px;
+  color: var(--muted);
+}
+.ph-clock-date { display: none; } /* date sits beside the greeting */
+
+/* weather */
+.information-widget-openmeteo {
+  order: 2;
+  flex: 0 0 auto;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.information-widget-openmeteo .widget-inner-text {
+  flex-direction: row !important;
+  align-items: baseline;
+  gap: 8px;
+}
+.information-widget-openmeteo .primary-text {
+  font-size: 12.5px !important;
+  font-weight: 600;
+  color: var(--text) !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.information-widget-openmeteo .secondary-text {
+  font-size: 12.5px !important;
+  font-weight: 500;
+  color: var(--muted) !important;
+  white-space: nowrap;
+}
+.information-widget-openmeteo svg {
+  width: 18px !important;
+  height: 18px !important;
+  color: var(--muted) !important;
+  filter: none !important;
+}
+
+/* search */
+.information-widget-search {
+  order: 3;
+  flex: 0 1 220px !important;
+  margin-left: auto !important;
+  min-width: 120px;
+}
+.information-widget-search .relative {
+  height: 36px !important;
+  min-width: 0 !important;
+  width: 100%;
+  margin: 0 !important;
+}
+.information-widget-search button[aria-haspopup="listbox"] { display: none !important; }
+.information-widget-search input {
+  height: 36px !important;
+  border-radius: 10px !important;
+  padding: 0 12px !important;
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--text) !important;
+  font-size: 12.5px !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.information-widget-search input::placeholder { color: var(--dim) !important; }
+.information-widget-search input:focus {
+  outline: none !important;
+  border-color: var(--acc) !important;
+  box-shadow: 0 0 0 3px var(--acc-soft) !important;
+}
+
+/* jump button */
+.ph-cmd {
+  order: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 0 !important;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.ph-cmd:hover { border-color: var(--acc); }
+.ph-cmd:active { transform: scale(0.98); }
+.ph-cmd:focus-visible { outline: 2px solid var(--acc-t); outline-offset: 2px; }
+
+.ph-kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: #c7cddb;
+  white-space: nowrap;
+}
+
+/* status chips — live inside the Downloads footer in Ember */
+.ph-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+}
+.ph-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #262a31;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none !important;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.ph-chip:hover { border-color: var(--line-2); color: var(--text); }
+.ph-chip:focus-visible { outline: 2px solid var(--acc-t); outline-offset: 2px; }
+.ph-chip-val { font-weight: 600; color: var(--muted); }
+.ph-chip-meta { color: var(--acc-t); font-weight: 600; }
+.ph-chip-label { color: var(--dim); }
+.ph-chip-dot {
+  width: 5px; height: 5px; flex: 0 0 5px; border-radius: 999px;
+  background: var(--ok);
+}
+.ph-chip.is-warn .ph-chip-dot { background: var(--warn); }
+.ph-chip.is-warn .ph-chip-meta { color: var(--warn); }
+.ph-chip.is-idle .ph-chip-dot { background: #4b5563; }
+.ph-chip.is-idle .ph-chip-val { font-weight: 500; color: var(--dim); }
+.ph-chips-wait { font-size: 10.5px; color: var(--faint); }
+
+/* ---------- panels (shared) ------------------------------------------ */
+
+.ph-sys, .ph-dig, .ph-dl, #services {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 14px;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ph-dl-title, .ph-dig-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c3ccdb;
+}
+.ph-dl-note, .ph-dig-note { font-size: 11px; color: var(--dim); }
+
+.ph-dl-head, .ph-dig-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  flex: 0 0 auto;
+}
+
+/* ---------- Powerhouse (#ph-sys) and NAS (#ph-nas): ONE panel each, stats on a ruled strip ---- */
+
+#ph-sys, #ph-nas {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 16px 12px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+#ph-sys .ph-sys-head,
+#ph-nas .ph-sys-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  margin-bottom: 7px;
+}
+.ph-sys-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c3ccdb;
+}
+.ph-sys-note {
+  font-size: 11px;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+#ph-sys .ph-sys-grid,
+#ph-nas .ph-sys-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: stretch;
+  min-width: 0;
+}
+/* the Powerhouse strip dropped its NAS cell (the NAS has its own strip): 7 cells */
+#ph-sys .ph-sys-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.ph-sys-tile,
+.ph-sys-guests {
+  min-width: 0;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--line-3);
+  border-radius: 0;
+  padding: 1px 8px 2px 12px;
+}
+#ph-sys .ph-sys-grid > :first-child,
+#ph-nas .ph-sys-grid > :first-child { border-left: 0; padding-left: 2px; }
+.ph-sys-label,
+.ph-sys-guests::before {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #8794a8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ph-sys-guests::before { content: "VMs + LXC"; display: block; }
+.ph-sys-value,
+.ph-sys-guest-value {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ph-sys-sub,
+.ph-sys-guest-sub {
+  font-size: 10.5px;
+  color: #8794a8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ph-sys-bar { height: 3px; border-radius: 99px; background: #22262e; margin-top: 5px; overflow: hidden; }
+.ph-sys-bar i { display: block; height: 100%; background: var(--acc); border-radius: 99px; }
+.ph-sys-bar i.warm { background: var(--warn); }
+.ph-sys-bar i.hot { background: var(--bad); }
+.ph-sys-warn .ph-sys-label { color: var(--warn); }
+.ph-sys-warn .ph-sys-sub { color: var(--warn); }
+.ph-sys-bad .ph-sys-label { color: var(--bad); }
+.ph-sys-bad .ph-sys-value { color: var(--bad); }
+.ph-sys-bad .ph-sys-sub { color: var(--bad); }
+
+/* ---------- Briefing (#ph-dig): stacked rows that fill the column ----- */
+
+#ph-dig { display: flex; flex-direction: column; }
+
+.ph-dig-cols {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.ph-dig-col { display: contents; }
+.ph-dig-label {
+  flex: 0 0 auto;
+  padding: 10px 0 3px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--acc-t);
+  white-space: nowrap;
+}
+.ph-dig-cols > .ph-dig-label:first-child { padding-top: 0; }
+.ph-dig-item {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  text-decoration: none !important;
+  color: inherit;
+}
+.ph-dig-item:hover .ph-dig-t { color: var(--acc-t); }
+.ph-dig-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  flex: 0 0 var(--thumb);
+  border-radius: 6px;
+  object-fit: cover;
+  background: #1c2027;
+}
+.ph-dig-thumb.ph-dig-thumb-wide {
+  width: calc(var(--thumb) * 1.7);
+  height: calc(var(--thumb) * 0.86);
+  flex-basis: calc(var(--thumb) * 1.7);
+}
+.ph-dig-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ph-dig-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.ph-dig-t { font-size: 13.5px; font-weight: 600; }
+.ph-dig-m { font-size: 11.5px; color: #8794a8; }
+.ph-dig-empty { font-size: 11px; color: var(--dim); padding: 4px 0; flex: 0 0 auto; }
+
+/* ---------- Downloads (#ph-dl): rows stretch, chips anchored bottom --- */
+
+#ph-dl { display: flex; flex-direction: column; }
+
+.ph-dl-rows {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ph-dl-row {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line-3);
+  overflow: hidden;
+}
+.ph-dl-row:first-child { border-top: 0; }
+.ph-dl-art {
+  width: 42px;
+  height: 56px;
+  flex: 0 0 42px;
+  border-radius: 7px;
+  background: #1c2027;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #5c687c;
+  font-size: 14px;
+}
+.ph-dl-poster { width: 100%; height: 100%; object-fit: cover; }
+.ph-dl-body { flex: 1 1 auto; min-width: 0; }
+.ph-dl-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ph-dl-name {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.ph-dl-app {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  padding: 1px 6px;
+  color: var(--acc-t);
+  flex: 0 0 auto;
+}
+.ph-dl-pct {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ph-dl-track { height: 4px; border-radius: 99px; background: #22262e; margin: 5px 0 3px; overflow: hidden; }
+.ph-dl-track i { display: block; height: 100%; background: var(--acc); border-radius: 99px; }
+.ph-dl-track i.done { background: var(--acc-t); }
+.ph-dl-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #8794a8;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ph-dl-stall { color: var(--warn); }
+.ph-dl-eta { color: #8794a8; }
+.ph-dl-empty {
+  font-size: 11.5px;
+  color: var(--dim);
+  text-align: center;
+  padding: 10px 0;
+}
+.ph-dl-rows > .ph-dl-empty:only-child {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+html.ph-dl-idle #ph-dl { display: none !important; }
+
+.ph-dl-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-3);
+  flex: 0 0 auto;
+}
+.ph-dl-foot-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+.ph-dl-foot-h b {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c3ccdb;
+}
+.ph-dl-foot-h span { font-size: 11px; color: var(--dim); }
+
+/* ---------- Services (#services) ------------------------------------- */
+
+#services {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;          /* Tailwind items-start was shrink-wrapping the groups */
+  gap: 2px;
+  margin: 0;
+}
+#services::before { display: none; }
+.ph-svc-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.ph-svc-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c3ccdb;
+  white-space: nowrap;
+}
+.ph-svc-note {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--dim);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ph-svc-note .bad { color: #f87171; font-weight: 700; }
+.ph-svc-note .warn { color: #fcd34d; font-weight: 700; }
+.ph-svc-note .ok { color: var(--dim); }
+#services .services-group {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block;
+}
+#services .services-group.ph-hide { display: none !important; }
+#services .services-group > button {
+  display: flex !important;
+  align-items: center;
+  width: 100%;
+  padding: 1px 0;
+  background: none;
+  border: 0;
+  cursor: default;
+}
+#services .services-group > button svg { display: none !important; }
+#services .service-group-name {
+  font-size: 10.5px !important;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint) !important;
+  line-height: 1.5;
+  display: flex;
+  margin: 0;
+}
+#services .services-group > div {
+  overflow: visible !important;
+  transition: none !important;
+}
+#services .services-list {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2px 14px;
+  margin: 1px 0 0 !important;
+  padding: 0 !important;
+  flex: none !important;
+}
+#services li.service { display: block; min-width: 0; }
+#services .service-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  transition: none !important;
+}
+#services .service-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#services .service-icon { width: auto !important; flex: 0 0 auto; }
+#services .service-icon img {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 6px;
+}
+#services .service-title-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#services .service-title-text::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 50%;
+  background: var(--ok);
+  margin-left: 6px;
+}
+
+/* row state captions — the light says it at a glance, the caption names the state
+   (no ring around the logo: a square glow read as a box, his call 2026-12-17):
+     ph-upd  amber  "update available"   (image behind its tag)
+     ph-unk  grey   "update unknown"     (digest could not be checked)
+     ph-off  red    "not responding"     (site monitor not 2xx) — last, so it wins */
+#services li.ph-upd .service-title-text,
+#services li.ph-unk .service-title-text,
+#services li.ph-off .service-title-text { flex-wrap: wrap; row-gap: 1px; }
+#services li.ph-upd .service-title-text::before,
+#services li.ph-unk .service-title-text::before,
+#services li.ph-off .service-title-text::before {
+  order: 3;
+  flex: 1 0 100%;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+#services li.ph-upd .service-title-text::before { content: "update available"; color: #fcd34d; }
+#services li.ph-unk .service-title-text::before { content: "update unknown"; color: #8794a8; }
+#services li.ph-off .service-title-text::before { content: "not responding"; color: #f87171; }
+
+#services li.ph-upd .service-title-text::after { background: #fbbf24; box-shadow: 0 0 7px rgba(251, 191, 36, 0.85); }
+#services li.ph-unk .service-title-text::after { background: #6b7280; box-shadow: none; }
+#services li.ph-off .service-title-text::after { background: #ef4444; box-shadow: 0 0 7px rgba(239, 68, 68, 0.85); }
+
+#services li.ph-off .service-name { color: #f6b3b3 !important; }
+#services .service-name {
+  padding: 0 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #dfe4ee !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  line-height: 1.5;
+}
+#services .service:hover .service-name { color: var(--acc-t) !important; }
+#services .service-card > :not(.service-title) { display: none !important; }
+#services .service-description { display: none !important; }
+#services .service-tags { display: none !important; }
+
+/* ---------- footer --------------------------------------------------- */
+
+#footer { display: none; }
+
+/* ============================================================
+   DESKTOP (>=1100px): 3-column grid, one viewport
+   ============================================================ */
+
+@media (min-width: 1100px) {
+  #inner_wrapper { overflow: hidden !important; }
+
+  #inner_wrapper > .container {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 12px;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100vh !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 18px 24px 34px;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  /* invisible dialog wrapper in the container */
+  #inner_wrapper > .container > div:first-child { display: none !important; }
+
+  #information-widgets {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex-wrap: nowrap;
+  }
+  html.ph-dl-idle #inner_wrapper > .container {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  html.ph-dl-idle #services { grid-column: 2; }
+  html.ph-dl-busy #inner_wrapper > .container {
+    grid-template-columns: minmax(0, 4.4fr) minmax(0, 4.2fr) minmax(0, 3.4fr);
+  }
+  #ph-sys { grid-column: 1 / -1; grid-row: 2; }
+  #ph-nas { grid-column: 1 / -1; grid-row: 3; }
+  #ph-dig { grid-column: 1; grid-row: 4; }
+  #ph-dl { grid-column: 2; grid-row: 4; }
+  #services { grid-column: 3; grid-row: 4; }
+}
+
+/* ---------- jump palette --------------------------------------------- */
+
+.ph-pal {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 12vh 16px 16px;
+}
+.ph-pal[hidden] { display: none; }
+.ph-pal-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(5, 6, 8, 0.66);
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+}
+.ph-pal-panel {
+  position: relative;
+  width: min(620px, 100%);
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.95);
+  overflow: hidden;
+  animation: ph-pal-in 0.16s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+@keyframes ph-pal-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.ph-pal-inputrow {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ph-pal-inputrow:focus-within { box-shadow: inset 0 -1px 0 var(--acc); }
+.ph-pal-input {
+  flex: 1 1 auto; min-width: 0;
+  background: transparent; border: 0; outline: none;
+  color: var(--text);
+  font: inherit; font-size: 16px; font-weight: 500;
+}
+.ph-pal-input:focus,
+.ph-pal-input:focus-visible { outline: none !important; box-shadow: none !important; }
+.ph-pal-input::placeholder { color: var(--dim); }
+.ph-pal-list { max-height: min(52vh, 430px); overflow-y: auto; padding: 8px; }
+.ph-pal-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 10px; border-radius: 10px; cursor: pointer;
+}
+.ph-pal-row[aria-selected="true"] {
+  background: rgba(47, 143, 102, 0.14);
+  box-shadow: inset 0 0 0 1px var(--acc);
+}
+.ph-pal-ico {
+  width: 30px; height: 30px; flex: 0 0 30px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; overflow: hidden;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  font-size: 13px; color: var(--muted);
+}
+.ph-pal-ico img { width: 22px; height: 22px; object-fit: contain; }
+.ph-pal-txt { display: flex; flex-direction: column; min-width: 0; }
+.ph-pal-name { font-size: 13.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph-pal-desc { font-size: 11.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph-pal-group {
+  margin-left: auto; flex: 0 0 auto;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--faint); white-space: nowrap;
+}
+.ph-pal-empty { padding: 18px 12px; font-size: 13px; color: var(--muted); }
+.ph-pal-foot {
+  display: flex; gap: 14px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 11px; color: var(--faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-pal-panel { animation: none; }
+  .ph-cmd, .ph-chip { transition: none; }
+}
+
+/* ============================================================
+   MOBILE / TABLET (<1100px) — stacked scroll
+   ============================================================ */
+
+@media (max-width: 1099.98px) {
+  #inner_wrapper { overflow: auto !important; }
+  #inner_wrapper > .container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    height: auto !important;   /* h-full on the container made flex items shrink and clip */
+    min-height: 100vh;
+    padding: 0 0 24px;
+  }
+  #information-widgets, .ph-sys, .ph-dig, .ph-dl, #services { flex: 0 0 auto; }
+
+  #information-widgets {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin: 14px 14px 0 !important;
+  }
+  .ph-topline { flex: 0 0 auto; }
+  .ph-hello { font-size: 14px; }
+  .ph-hello-date { display: none; }
+  #widgets-wrap {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+  }
+  #information-widgets-right {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+  }
+  .ph-clock-time { font-size: 20px; }
+  .information-widget-search { flex: 1 1 140px !important; margin-left: auto !important; order: 3; }
+  .ph-cmd { order: 4; height: 32px; padding: 0 10px; font-size: 11.5px; }
+  .ph-cmd .ph-kbd { display: none; }
+
+  .ph-sys, .ph-dig, .ph-dl, #services { margin: 12px 14px 0; }
+
+  /* Powerhouse + NAS strips: 4 across (two rows of 8), still one panel each */
+  #ph-sys .ph-sys-grid, #ph-nas .ph-sys-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #ph-sys .ph-sys-grid > :nth-child(4n+1),
+  #ph-nas .ph-sys-grid > :nth-child(4n+1) { border-left: 0; padding-left: 2px; }
+  #ph-sys .ph-sys-grid > :nth-child(n+5),
+  #ph-nas .ph-sys-grid > :nth-child(n+5) { border-top: 1px solid var(--line-3); padding-top: 8px; margin-top: 6px; }
+  .ph-sys-value, .ph-sys-guest-value { font-size: 15.5px; }
+
+  /* briefing: simple stacked rows */
+  #ph-dig { display: block; }
+  .ph-dig-cols { display: block; overflow: visible; }
+  .ph-dig-col { display: block; }
+  .ph-dig-label {
+    display: block;
+    height: auto;
+    margin: 10px 0 4px;
+  }
+  .ph-dig-col:first-child .ph-dig-label { margin-top: 0; }
+  .ph-dig-item {
+    min-height: 40px;
+    padding: 4px 0;
+    border-top: 1px solid var(--line-3);
+  }
+  .ph-dig-item:hover .ph-dig-t { color: inherit; }
+
+  /* downloads: normal height rows, chips footer still bottom */
+  #ph-dl { display: block; }
+  .ph-dl-rows { display: block; overflow: visible; }
+  .ph-dl-row { min-height: 60px; }
+  .ph-dl-rows > .ph-dl-empty:only-child { display: block; padding: 18px 0; }
+  .ph-dl-foot { margin-top: 12px; }
+
+  /* services: 2 columns, scrollable list */
+  #services { display: block; }
+  #services .services-group { margin-bottom: 6px !important; }
+  #services .services-list { gap: 4px 12px; }
+  #services .service-title { min-height: 30px; }
+
+  #footer { display: flex; padding: 16px 14px 0; opacity: 0.75; }
+}
+
+@media (max-width: 640px) {
+  /* phone: same one panel, stats 2-up so values stop truncating */
+  #ph-sys, #ph-nas { padding: 10px 12px 11px; }
+  #ph-sys .ph-sys-head, #ph-nas .ph-sys-head { margin-bottom: 6px; gap: 8px; }
+  .ph-sys-note { font-size: 10.5px; }
+  #ph-sys .ph-sys-grid, #ph-nas .ph-sys-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .ph-sys-note-mem { display: none; }
+  #ph-sys .ph-sys-grid > :nth-child(4n+1),
+  #ph-nas .ph-sys-grid > :nth-child(4n+1) { border-left: 1px solid var(--line-3); padding-left: 12px; }
+  #ph-sys .ph-sys-grid > :nth-child(2n+1),
+  #ph-nas .ph-sys-grid > :nth-child(2n+1) { border-left: 0; padding-left: 2px; }
+  #ph-sys .ph-sys-grid > :nth-child(-n+2),
+  #ph-nas .ph-sys-grid > :nth-child(-n+2) { border-top: 0; padding-top: 1px; margin-top: 0; }
+  #ph-sys .ph-sys-grid > :nth-child(n+3),
+  #ph-nas .ph-sys-grid > :nth-child(n+3) { border-top: 1px solid var(--line-3); padding-top: 8px; margin-top: 6px; }
+  .ph-sys-value, .ph-sys-guest-value { font-size: 14.5px; }
+  /* briefing: one category per screen, swipe sideways instead of 15 stacked rows */
+  .ph-dig-cols {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 0;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ph-dig-cols::-webkit-scrollbar { display: none; }
+  .ph-dig-col { flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; }
+  #ph-dig .ph-dig-note::after { content: " \00b7 swipe \2194"; }
+  /* services: 2-up like the desktop panel (was a 1-up column of 23 rows) */
+  #services .services-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
+  .ph-dig-item { min-height: 44px; }
+  .ph-dig-thumb { width: 36px; height: 36px; flex-basis: 36px; }
+  .ph-dig-thumb.ph-dig-thumb-wide { width: 60px; height: 33px; flex-basis: 60px; }
+  .ph-pal { padding: 8vh 10px 10px; }
+  .ph-pal-panel { border-radius: 14px; }
+  .ph-pal-list { max-height: 56vh; }
+}
+
+/* ---------- tiny phones (<=359px, e.g. iPhone SE): keep 2-up but shrink type -- */
+@media (max-width: 359.98px) {
+  .ph-sys-value, .ph-sys-guest-value { font-size: 12.5px; }
+  .ph-sys-sub, .ph-sys-guest-sub { font-size: 9.5px; }
+  .ph-svc-note { font-size: 10px; }
+  #services .service-name { font-size: 12px !important; }
+  #services .service-icon img { width: 20px !important; height: 20px !important; }
+  #services .services-list { gap: 4px 8px; }
+  .ph-dig-t { font-size: 12.5px; }
+}
+
+/* ---------- short desktop viewports (<=780px tall): keep rows from crushing -- */
+@media (min-width: 1100px) and (max-height: 780px) {
+  :root { --thumb: 28px; }
+  .ph-dig-t { font-size: 12px; }
+  .ph-dig-m { font-size: 10px; }
+  .ph-dig-line { line-height: 1.1; }
+  .ph-dig-label { padding: 5px 0 2px; font-size: 9.5px; }
+  .ph-sys-tile, .ph-sys-guests { padding-top: 1px; }
+  .ph-sys-value, .ph-sys-guest-value { font-size: 15px; }
+  .ph-sys-sub, .ph-sys-guest-sub { font-size: 10px; }
+  .ph-dl-meta { font-size: 10.5px; }
+  .ph-dl-name { font-size: 12.5px; }
+  .ph-dl-art { width: 36px; height: 48px; flex-basis: 36px; }
+  #services .service-icon img { width: 22px !important; height: 22px !important; }
+  #services .service-name { font-size: 12px !important; }
+  #services .service-group-name { font-size: 9.5px !important; }
+  #services .services-list { gap: 2px 14px; margin-top: 1px !important; }
+  .ph-svc-head { margin-bottom: 2px; }
+}
+
+/* ============================================================
+   FILL THE SPACE (2026-12-18) — "cria uma pool de espaço e
+   garante que tal informação vai estar em tal espaço… não deixe
+   espaço vazio: enche ou corta."
+   Desktop only: Services becomes ONE flat 2-col grid whose rows
+   (headers + items) all share equal height so everything lines up
+   and fills the panel exactly; Briefing thumbs/labels scale with
+   the row height instead of a fixed px.
+   ============================================================ */
+
+@media (min-width: 1100px) {
+  /* --- Services: flatten groups into one grid pool ------------------ */
+  #services {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-auto-rows: minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 0;
+    align-content: stretch;
+    justify-content: stretch;
+    align-items: stretch;
+  }
+  #services .ph-svc-head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0;
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #services .services-group { display: contents !important; }
+  #services .services-group > button {
+    grid-column: 1 / -1;
+    display: flex !important;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0 !important;
+    background: none;
+    border: 0;
+  }
+  #services .service-group-name { align-self: center; }
+  #services .services-group > div { overflow: visible !important; transition: none !important; }
+  #services li.service {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  #services .service-card {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+  }
+  #services .service-title { width: 100%; height: 100%; }
+  #services .service-title-text { height: 100%; align-items: center; }
+  #services .service-icon { height: 100%; align-self: stretch; }
+  #services .service-icon img {
+    height: 76% !important;
+    width: auto !important;
+    aspect-ratio: 1 / 1;
+    border-radius: 6px;
+  }
+  #services .service-name { font-size: clamp(12.5px, 1.45vh, 15.5px) !important; }
+
+  /* --- Briefing: thumbs & type scale with the row -------------------- */
+  #ph-dig .ph-dig-item { gap: 12px; }
+  #ph-dig .ph-dig-thumb {
+    height: 82% !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    aspect-ratio: 1 / 1;
+    border-radius: 7px;
+  }
+  #ph-dig .ph-dig-thumb.ph-dig-thumb-wide {
+    height: 78% !important;
+    aspect-ratio: 16 / 9;
+    flex-basis: auto !important;
+  }
+  #ph-dig .ph-dig-t { font-size: clamp(13px, 1.55vh, 17px); }
+  #ph-dig .ph-dig-m { font-size: clamp(11px, 1.2vh, 13.5px); }
+  #ph-dig .ph-dig-label { font-size: clamp(10.5px, 1.05vh, 12.5px); }
+}
+
+/* Tailwind's `block!` / `grid!` utility classes sit in @layer utilities with
+   !important — only a rule INSIDE the same layer can beat them. */
+@layer utilities {
+  #services .services-group > div { display: contents !important; }
+  #services .services-list { display: contents !important; }
+}
+
+/* ---------- FILL THE SPACE, pass 2: size-aware Services ----------------- */
+@media (min-width: 1100px) {
+  #services { container-type: size; }
+  #services .service-icon img { height: clamp(15px, 82%, 34px) !important; }
+}
+@container (max-height: 470px) {
+  #services li.ph-upd .service-title-text::before,
+  #services li.ph-unk .service-title-text::before,
+  #services li.ph-off .service-title-text::before { content: none !important; }
+  #services li.ph-upd .service-title-text,
+  #services li.ph-unk .service-title-text,
+  #services li.ph-off .service-title-text { flex-wrap: nowrap; }
+}
+@media (min-width: 1100px) and (max-height: 780px) {
+  #ph-dig .ph-dig-t { font-size: 12px; }
+  #ph-dig .ph-dig-m { font-size: 10px; }
+  #ph-dig .ph-dig-line { line-height: 1.1; }
+  #ph-dig .ph-dig-label { font-size: 9.5px; padding: 5px 0 2px; }
+  #services .service-name { font-size: 12px !important; }
+  #services .service-group-name { font-size: 9.5px !important; }
+  #services .service-icon img { height: clamp(14px, 82%, 26px) !important; }
+}
+
+/* ---------- FILL THE SPACE, pass 3: ≤940px-tall desktops (15 Briefing rows) --- */
+@media (min-width: 1100px) and (max-height: 940px) {
+  #ph-dig .ph-dig-head { margin-bottom: 6px; }
+  #ph-dig .ph-dig-label { padding: 5px 0 2px; font-size: 10px; }
+  #ph-dig .ph-dig-t { font-size: 13px; }
+  #ph-dig .ph-dig-m { font-size: 11px; }
+  #ph-dig .ph-dig-line { line-height: 1.15; }
+}
+
+/* ---------- short desktop (≤840px tall): Briefing goes 2-up so rows breathe --- */
+@media (min-width: 1100px) and (max-height: 840px) {
+  #ph-dig .ph-dig-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 0;
+  }
+  #ph-dig .ph-dig-label { grid-column: 1 / -1; }
+  #ph-dig .ph-dig-item { min-height: 0; gap: 9px; }
+  #ph-dig .ph-dig-thumb { height: 78% !important; border-radius: 5px; }
+  #ph-dig .ph-dig-thumb.ph-dig-thumb-wide { height: 80% !important; }
+}
+
+/* ---------- FILL THE SPACE, pass 4 (2026-12-18 pm): TV-sized screens -------
+   - Briefing goes 2-up when its panel is wide (>=700px, i.e. ~1460px+ viewport
+     while the Downloads strip is idle) with bigger type; odd group tails span
+     the full row so NO cell is left empty.
+   - Services: last item of an odd group spans the row (no holes).
+   - The yellow "update available" caption is ALWAYS shown (tight line-heights);
+     it only hides when the panel is <470px tall and two lines cannot fit.
+   - Vaultwarden logo is dark-on-dark: force it white.
+   ------------------------------------------------------------------------- */
+@media (min-width: 1100px) {
+  #ph-dig { container-type: size; }
+  #services li.ph-span { grid-column: 1 / -1; }
+  #services .service-name { line-height: 1.12; }
+  #services li.ph-upd .service-title-text,
+  #services li.ph-unk .service-title-text,
+  #services li.ph-off .service-title-text { row-gap: 0; }
+  #services li.ph-upd .service-title-text::before,
+  #services li.ph-unk .service-title-text::before,
+  #services li.ph-off .service-title-text::before {
+    font-size: clamp(8.5px, 0.95vh, 10.5px);
+    line-height: 1.06;
+  }
+  #services li.service[data-name="Vaultwarden"] .service-icon img {
+    filter: brightness(0) invert(1);
+  }
+}
+@container (min-width: 700px) {
+  #ph-dig .ph-dig-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 0;
+  }
+  #ph-dig .ph-dig-label { grid-column: 1 / -1; }
+  #ph-dig .ph-dig-item.ph-span { grid-column: 1 / -1; }
+  #ph-dig .ph-dig-t { font-size: 18px; }
+  #ph-dig .ph-dig-m { font-size: 13px; }
+}
+
+/* ---------- pass 5 (2026-12-18 pm): Powerhouse + NAS as two square-ish panels,
+   side by side on desktop; 24-col container grid; 6 items per Briefing group;
+   Vaultwarden icon white on every breakpoint. ---------------------------- */
+@media (min-width: 1100px) {
+  #inner_wrapper > .container {
+    grid-template-columns: repeat(24, minmax(0, 1fr)) !important;
+    grid-template-rows: auto auto minmax(0, 1fr) !important;
+  }
+  #ph-sys { grid-column: 1 / span 12 !important; grid-row: 2 !important; }
+  #ph-nas { grid-column: 13 / span 12 !important; grid-row: 2 !important; }
+  #ph-dig { grid-column: 1 / span 10 !important; grid-row: 3 !important; }
+  #ph-dl { grid-column: 11 / span 6 !important; grid-row: 3 !important; }
+  #services { grid-column: 17 / span 8 !important; grid-row: 3 !important; }
+
+  html.ph-dl-idle #inner_wrapper > .container { grid-template-columns: repeat(24, minmax(0, 1fr)) !important; }
+  html.ph-dl-idle #ph-dig { grid-column: 1 / span 12 !important; grid-row: 3 !important; }
+  html.ph-dl-idle #services { grid-column: 13 / span 12 !important; grid-row: 3 !important; }
+
+  html.ph-dl-busy #inner_wrapper > .container { grid-template-columns: repeat(24, minmax(0, 1fr)) !important; }
+  html.ph-dl-busy #ph-dig { grid-column: 1 / span 9 !important; }
+  html.ph-dl-busy #ph-dl { grid-column: 10 / span 8 !important; }
+  html.ph-dl-busy #services { grid-column: 18 / span 7 !important; }
+
+  /* each strip is a 4 x 2 grid: Powerhouse's VMs+LXC cell spans 2 on row 2 */
+  #ph-sys .ph-sys-grid, #ph-nas .ph-sys-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  #ph-sys .ph-sys-grid > :nth-child(4n+1),
+  #ph-nas .ph-sys-grid > :nth-child(4n+1) { border-left: 0; padding-left: 2px; }
+  #ph-sys .ph-sys-grid > :nth-child(n+5),
+  #ph-nas .ph-sys-grid > :nth-child(n+5) { border-top: 1px solid var(--line-3); padding-top: 7px; margin-top: 5px; }
+  #ph-sys .ph-sys-grid > :nth-child(-n+4),
+  #ph-nas .ph-sys-grid > :nth-child(-n+4) { border-top: 0; margin-top: 0; }
+  #ph-sys .ph-sys-value, #ph-sys .ph-sys-guest-value { font-size: clamp(13.5px, 1.55vh, 16px); }
+  #ph-nas .ph-sys-value { font-size: clamp(13.5px, 1.55vh, 16px); }
+}
+
+/* the VMs+LXC cell always spans two columns (phone 2-col -> full row; desktop 4-col row 2) */
+#ph-sys .ph-sys-grid > :last-child { grid-column: span 2; }
+
+/* Briefing 2-up from 480px-wide panels too (6 items per group fills 3 pairs) */
+@container (min-width: 480px) {
+  #ph-dig .ph-dig-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 0;
+  }
+  #ph-dig .ph-dig-label { grid-column: 1 / -1; }
+  #ph-dig .ph-dig-item.ph-span { grid-column: 1 / -1; }
+}
+
+/* Vaultwarden's dark logo: white on ALL breakpoints (mobile included) */
+#services li.service[data-name="Vaultwarden"] .service-icon img { filter: brightness(0) invert(1); }
