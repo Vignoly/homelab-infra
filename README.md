@@ -42,7 +42,7 @@ flowchart LR
 ## Repo layout
 
 ```
-stacks/      one docker-compose.yml per stack (13 stacks)
+stacks/      one docker-compose.yml per stack (12 stacks)
 homepage/    gethomepage services, widgets and the custom CSS/JS skin
 scripts/     operational helpers (system stats, container status, torrent summaries, watchdog)
 docs/        dashboard screenshot
