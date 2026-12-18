@@ -1,4 +1,8 @@
-# Homelab infrastructure
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/header-light.png">
+  <img alt="homelab-infra — a working self-hosted lab, published as it runs" src="assets/header-light.png" width="100%">
+</picture>
 
 A self-hosted, two-machine homelab: a Proxmox VE host running 15+ containerised services behind a
 private VPN, a separate TrueNAS box for bulk storage, and a small git-tracked mirror of the declared
